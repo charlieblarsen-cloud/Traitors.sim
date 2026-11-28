@@ -2,201 +2,187 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <title>The Traitors: Custom Season</title>
+  <title>The Traitors: 5 AI Battle</title>
   <style>
-    body { font-family: 'Segoe UI', sans-serif; background: #0f0f1a; color: #f0f0f5; max-width: 850px; margin: 20px auto; padding: 20px; }
-    h1 { text-align: center; color: #ff4757; letter-spacing: 2px; margin-bottom: 5px; }
-    .subtitle { text-align: center; color: #a4b0be; margin-bottom: 18px; font-size: 14px; }
-    #setup-box { background: #1e1e2f; padding: 20px; border-radius: 12px; border: 2px solid #2f2f46; }
-    .name-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 15px 0; }
-    .name-grid input { background: #12121c; border: 1px solid #444; color: white; padding: 8px; border-radius: 6px; width: 100%; box-sizing: border-box; }
-    .name-grid label { font-size: 12px; color: #a4b0be; display: block; margin-bottom: 3px; }
-    .setup-btns, .controls, .choice-btns { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
-    #game-box, #action-panel { display: none; }
-    .players { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 15px; }
-    .card { background: #1e1e2f; padding: 10px; border-radius: 10px; text-align: center; border: 2px solid #2f2f46; position: relative; }
-    .card.you { border-color: #ffa502; }
-    .card.dead { opacity: 0.35; text-decoration: line-through; }
-    .shield { position: absolute; top: 5px; right: 8px; }
-    .badge { font-size: 11px; padding: 2px 8px; border-radius: 5px; display: inline-block; margin-top: 5px; font-weight: bold; background: #3d3d5c; color: #ccc; }
-    .badge.traitor { background: #ff4757; color: white; }
-    .badge.faithful { background: #2ed573; color: #12121c; }
-    #log { background: #161622; border: 1px solid #333; border-radius: 10px; height: 360px; overflow-y: auto; padding: 14px; margin-bottom: 14px; line-height: 1.5; }
-    .msg { margin-bottom: 9px; padding: 8px 12px; border-radius: 8px; background: #222233; }
+    body { font-family: 'Segoe UI', sans-serif; background: #12121c; color: #f0f0f5; max-width: 750px; margin: 30px auto; padding: 20px; }
+    h1 { text-align: center; color: #ff4757; letter-spacing: 2px; }
+    .players { display: flex; justify-content: space-between; gap: 10px; margin-bottom: 20px; }
+    .card { flex: 1; background: #1e1e2f; padding: 12px; border-radius: 10px; text-align: center; border: 2px solid #2f2f46; }
+    .card.dead { opacity: 0.4; text-decoration: line-through; border-color: #555; }
+    .role-badge { font-size: 12px; padding: 3px 8px; border-radius: 5px; display: inline-block; margin-top: 5px; font-weight: bold; }
+    .traitor { background: #ff4757; color: white; }
+    .faithful { background: #2ed573; color: #12121c; }
+    .hidden-role { background: #444; color: #ccc; }
+    #log { background: #181824; border: 1px solid #333; border-radius: 10px; height: 360px; overflow-y: auto; padding: 15px; margin-bottom: 15px; line-height: 1.5; }
+    .msg { margin-bottom: 10px; padding: 8px 12px; border-radius: 8px; background: #222233; }
     .system { background: #2c243b; border-left: 4px solid #ffa502; font-weight: bold; }
-    .mission { background: #1b332f; border-left: 4px solid #2ed573; }
     .murder { background: #3b1c24; border-left: 4px solid #ff4757; }
-    .turret { background: #2d1832; border-left: 4px solid #a55eea; }
-    #action-panel { background: #252538; border: 2px solid #ffa502; border-radius: 10px; padding: 12px; margin-bottom: 14px; text-align: center; }
-    #action-panel h3 { margin: 0 0 8px 0; color: #ffa502; font-size: 15px; }
-    button { background: #3742fa; color: white; border: none; padding: 10px 16px; border-radius: 7px; cursor: pointer; font-weight: bold; font-size: 14px; }
-    button.red { background: #ff4757; }
-    button:disabled { background: #555 !important; cursor: not-allowed; }
+    .controls { display: flex; gap: 10px; justify-content: center; }
+    button { background: #ff4757; color: white; border: none; padding: 12px 22px; font-size: 16px; border-radius: 8px; cursor: pointer; font-weight: bold; }
+    button:hover { background: #ff6b81; }
+    button.secondary { background: #3742fa; }
+    button:disabled { background: #555; cursor: not-allowed; }
   </style>
 </head>
 <body>
-  <h1>🏰 THE TRAITORS: CUSTOM SEASON</h1>
-  <div class="subtitle">Play as a Contestant or Watch 8 AIs • Custom Names • Recruitments • Shields</div>
-  <div id="setup-box">
-    <strong>Customise the 8 Contestants:</strong>
-    <div class="name-grid" id="name-inputs"></div>
-    <div class="setup-btns">
-      <button class="red" onclick="startSeason(true)">🎮 Play as Player 1</button>
-      <button onclick="startSeason(false)">🍿 Watch 8 AIs Only</button>
-    </div>
+
+  <h1>🏰 THE TRAITORS: AI EDITION</h1>
+  <div class="players" id="players-bar"></div>
+  <div id="log"></div>
+
+  <div class="controls">
+    <button id="next-btn" onclick="nextStep()">Start Round 1</button>
+    <button class="secondary" onclick="toggleRoles()">👁️ Peek at Secret Roles</button>
+    <button class="secondary" onclick="resetGame()">🔄 New Game</button>
   </div>
-  <div id="game-box">
-    <div class="players" id="players-bar"></div>
-    <div id="action-panel"><h3 id="action-title"></h3><div class="choice-btns" id="action-choices"></div></div>
-    <div id="log"></div>
-    <div class="controls">
-      <button class="red" id="next-btn" onclick="nextStep()">Start Episode 1</button>
-      <button onclick="reveal=!reveal;render()">👁️ Peek Roles</button>
-      <button onclick="document.getElementById('game-box').style.display='none';document.getElementById('setup-box').style.display='block'">⚙️ Restart</button>
-    </div>
-  </div>
-  <script>
-  const DEFS = ["You", "Alex", "Bella", "Charlie", "Dana", "Eli", "Fiona", "George"];
-  const TASKS = ["hauling gold across a rope bridge", "solving tunnel riddles", "rowing across the freezing loch", "escaping forest cages", "unmasking maze statues"];
-  let players = [], human = false, ep = 1, phase = "mission", reveal = false, over = false, pot = 0;
 
-  DEFS.forEach((n, i) => document.getElementById("name-inputs").innerHTML += `<div><label>${i===0?"Player 1 (You)":"AI "+(i+1)}</label><input id="n-${i}" value="${n}" maxlength="14"></div>`);
+<script>
+  const NAMES = ["Alex", "Bella", "Charlie", "Dana", "Eli"];
+  let players = [];
+  let round = 1;
+  let phase = "chat";
+  let revealRoles = false;
+  let gameOver = false;
 
-  const alive = () => players.filter(p => p.alive);
-  const traitors = () => players.filter(p => p.alive && p.traitor);
-  const faithfuls = () => players.filter(p => p.alive && !p.traitor);
-  const me = () => players.find(p => p.human && p.alive);
-  const log = (cls, txt) => { const d = document.createElement("div"); d.className = "msg " + cls; d.innerHTML = txt; const l = document.getElementById("log"); l.appendChild(d); l.scrollTop = l.scrollHeight; };
+  function resetGame() {
+    round = 1;
+    phase = "chat";
+    gameOver = false;
+    document.getElementById("log").innerHTML = "";
+    document.getElementById("next-btn").disabled = false;
+    document.getElementById("next-btn").innerText = "Start Round 1";
 
-  function render() {
-    document.getElementById("players-bar").innerHTML = players.map(p => {
-      let show = reveal || !p.alive || over || p.human;
-      let b = show ? `<span class="badge ${p.traitor?'traitor':'faithful'}">${p.traitor?'TRAITOR':'FAITHFUL'}</span>` : `<span class="badge">???</span>`;
-      return `<div class="card ${p.alive?'':'dead'} ${p.human?'you':''}">${p.alive&&p.shield?'<span class="shield">🛡️</span>':''}<strong>${p.name}</strong><br>${b}</div>`;
+    const traitorIndex = Math.floor(Math.random() * NAMES.length);
+    players = NAMES.map((name, i) => ({
+      name,
+      isTraitor: i === traitorIndex,
+      alive: true,
+      suspicion: Math.floor(Math.random() * 15)
+    }));
+
+    addLog("system", "🏰 Welcome to the Castle! 4 Faithfuls and 1 secret Traitor have arrived.");
+    renderPlayers();
+  }
+
+  function renderPlayers() {
+    const bar = document.getElementById("players-bar");
+    bar.innerHTML = players.map(p => {
+      let badge = `<span class="role-badge hidden-role">???</span>`;
+      if (revealRoles || !p.alive || gameOver) {
+        badge = p.isTraitor
+          ? `<span class="role-badge traitor">TRAITOR</span>`
+          : `<span class="role-badge faithful">FAITHFUL</span>`;
+      }
+      return `<div class="card ${p.alive ? '' : 'dead'}"><strong>${p.name}</strong><br>${badge}</div>`;
     }).join("");
   }
 
-  function startSeason(isH) {
-    human = isH; ep = 1; phase = "mission"; over = false; pot = 0; reveal = false;
-    document.getElementById("setup-box").style.display = "none";
-    document.getElementById("game-box").style.display = "block";
-    document.getElementById("action-panel").style.display = "none";
-    document.getElementById("log").innerHTML = "";
-    const btn = document.getElementById("next-btn"); btn.disabled = false; btn.innerText = "Start Episode 1: Mission ⚔️";
-    let idx = [0,1,2,3,4,5,6,7].sort(() => Math.random() - 0.5);
-    players = DEFS.map((d, i) => ({ id: i, name: document.getElementById("n-"+i).value.trim() || d, human: isH && i === 0, traitor: i === idx[0] || i === idx[1], alive: true, shield: false, sus: Math.floor(Math.random()*12) }));
-    if (human) {
-      const p1 = players[0], pt = players.find(p => p.traitor && p.id !== 0);
-      log(p1.traitor ? "turret" : "system", p1.traitor ? `🤫 You are a <strong>TRAITOR!</strong> Your partner is <strong>${pt.name}</strong>.` : `🛡️ You are a <strong>FAITHFUL!</strong> Find the 2 hidden Traitors.`);
-    } else log("system", "🏰 8 AI players enter the castle—6 Faithfuls and 2 secret Traitors!");
-    render();
+  function addLog(type, text) {
+    const log = document.getElementById("log");
+    const div = document.createElement("div");
+    div.className = "msg " + type;
+    div.innerHTML = text;
+    log.appendChild(div);
+    log.scrollTop = log.scrollHeight;
   }
 
-  function ask(title, opts, cb) {
-    const p = document.getElementById("action-panel"), c = document.getElementById("action-choices");
-    document.getElementById("action-title").innerText = title; document.getElementById("next-btn").disabled = true; c.innerHTML = "";
-    opts.forEach(o => { const b = document.createElement("button"); if(o.red) b.className="red"; b.innerText = o.lbl; b.onclick = () => { p.style.display="none"; document.getElementById("next-btn").disabled=false; cb(o.val); }; c.appendChild(b); });
-    p.style.display = "block";
+  function toggleRoles() {
+    revealRoles = !revealRoles;
+    renderPlayers();
   }
+
+  function getAlive() { return players.filter(p => p.alive); }
 
   function nextStep() {
-    if (over) return;
+    if (gameOver) return;
+    const alive = getAlive();
     const btn = document.getElementById("next-btn");
-    if (phase === "mission") {
-      players.forEach(p => p.shield = false);
-      const win = (Math.floor(Math.random()*6)+5)*1000; pot += win;
-      const sh = alive()[Math.floor(Math.random()*alive().length)]; sh.shield = true;
-      log("mission", `⚔️ <strong>EP ${ep} MISSION:</strong> After ${TASKS[Math.floor(Math.random()*TASKS.length)]}, the pot hits <strong>£${pot.toLocaleString()}</strong>! 🛡️ <strong>${sh.name}</strong> won the <strong>Shield</strong>!`);
-      render(); phase = "chat"; btn.innerText = "Round Table 🗣️";
-    } else if (phase === "chat") {
-      me() ? ask("🗣️ Accuse someone:", alive().filter(p=>!p.human).map(p=>({lbl:p.name, val:p})), runChat) : runChat(null);
+
+    if (phase === "chat") {
+      addLog("system", `☀️ DAY ${round}: The Round Table Discussion begins!`);
+      alive.forEach(speaker => {
+        const others = alive.filter(p => p.name !== speaker.name);
+        const target = others[Math.floor(Math.random() * others.length)];
+        target.suspicion += Math.floor(Math.random() * 20) + 5;
+
+        const faithfulLines = [
+          `I've been watching ${target.name} closely. Something feels off!`,
+          `Why is ${target.name} being so quiet today? That's classic Traitor behaviour.`,
+          `I'm 100% Faithful, and I think ${target.name} is trying to mislead us.`
+        ];
+        const traitorLines = [
+          `Honestly, ${target.name} has been acting super shady since breakfast.`,
+          `We need to stick together—I really don't trust ${target.name} right now.`,
+          `Look at how nervous ${target.name} looks! That's our Traitor.`
+        ];
+        const lines = speaker.isTraitor ? traitorLines : faithfulLines;
+        const line = lines[Math.floor(Math.random() * lines.length)];
+        addLog("", `<strong>${speaker.name}:</strong> "${line}"`);
+      });
+      phase = "vote";
+      btn.innerText = "Cast Banishment Votes 🗳️";
+
     } else if (phase === "vote") {
-      me() ? ask("🗳️ Vote to banish:", alive().filter(p=>!p.human).map(p=>({lbl:p.name, val:p, red:true})), runVote) : runVote(null);
-    } else if (phase === "turret") {
-      const tr = traitors(), fa = faithfuls();
-      if (tr.length === 1 && fa.length >= 2) {
-        const lone = tr[0];
-        if (lone.human) {
-          ask("🐍 Last Traitor! Recruit or Murder?", [{lbl:"✉️ Recruit",val:"r"},{lbl:"🗡️ Murder",val:"m",red:true}], ch => {
-            ch === "r" ? ask("✉️ Pick Faithful to recruit:", fa.map(f=>({lbl:f.name,val:f})), t => recruit(lone, t)) : humanMurder(fa);
-          }); return;
-        } else if (Math.random() < 0.65) {
-          const t = fa[Math.floor(Math.random()*fa.length)];
-          if (t.human) {
-            ask(`✉️ ${lone.name} invited you to join the Traitors!`, [{lbl:"🐍 Accept",val:true},{lbl:"🛡️ Refuse",val:false,red:true}], ok => {
-              if(ok) { t.traitor = true; log("turret", `🐍 You accepted <strong>${lone.name}'s</strong> offer and became a <strong>TRAITOR!</strong>`); }
-              else log("turret", `🛡️ You refused <strong>${lone.name}'s</strong> offer and stayed Faithful!`);
-              endNight();
-            }); return;
-          } else { recruit(lone, t); return; }
-        }
+      addLog("system", `⚖️ ROUND TABLE VOTE: Everyone writes down a name...`);
+      let votes = {};
+      alive.forEach(p => votes[p.name] = 0);
+
+      alive.forEach(voter => {
+        const candidates = alive.filter(p => p.name !== voter.name);
+        candidates.sort((a, b) => b.suspicion - a.suspicion);
+        const pick = Math.random() < 0.7 ? candidates[0] : candidates[Math.floor(Math.random() * candidates.length)];
+        votes[pick.name]++;
+        addLog("", `🗳️ <strong>${voter.name}</strong> voted to banish <strong>${pick.name}</strong>.`);
+      });
+
+      let banishedName = Object.keys(votes).reduce((a, b) => votes[a] >= votes[b] ? a : b);
+      let banished = players.find(p => p.name === banishedName);
+      banished.alive = false;
+
+      addLog("system", `🚪 <strong>${banished.name}</strong> has been banished! They stand in the Circle of Truth and reveal they are a... <strong>${banished.isTraitor ? "TRAITOR! 🎉" : "FAITHFUL! 😱"}</strong>`);
+      renderPlayers();
+
+      if (banished.isTraitor) {
+        addLog("system", `🏆 GAME OVER! The Faithfuls caught the Traitor and win!`);
+        endGame();
+        return;
       }
-      me() && me().traitor ? humanMurder(fa) : aiMurder(tr, fa);
+      if (getAlive().length <= 2) {
+        addLog("murder", `🐍 GAME OVER! Only 2 players remain—the Traitor wins!`);
+        endGame();
+        return;
+      }
+      phase = "murder";
+      btn.innerText = "Enter the Night Phase 🌙";
+
+    } else if (phase === "murder") {
+      const traitor = alive.find(p => p.isTraitor);
+      const victims = alive.filter(p => !p.isTraitor);
+      const victim = victims[Math.floor(Math.random() * victims.length)];
+      victim.alive = false;
+
+      addLog("murder", `🌙 NIGHT ${round}: The Traitor met in the turret... The next morning, <strong>${victim.name}</strong> does not come to breakfast. They have been MURDERED!`);
+      renderPlayers();
+
+      if (getAlive().length <= 2) {
+        addLog("murder", `🐍 GAME OVER! Only ${traitor.name} and 1 Faithful remain—the Traitor wins!`);
+        endGame();
+        return;
+      }
+      round++;
+      phase = "chat";
+      btn.innerText = `Start Round ${round} ☀️`;
     }
   }
 
-  function runChat(hTarget) {
-    log("system", `🗣️ EP ${ep} ROUND TABLE:`);
-    alive().forEach(s => {
-      if (s.human && hTarget) { hTarget.sus += 18; log("", `<strong>${s.name} (You):</strong> "I think <strong>${hTarget.name}</strong> is a Traitor!"`); return; }
-      let oth = alive().filter(p => p.id !== s.id);
-      if (s.traitor && oth.some(p=>!p.traitor)) oth = oth.filter(p=>!p.traitor);
-      const t = oth[Math.floor(Math.random()*oth.length)]; t.sus += Math.floor(Math.random()*16)+6;
-      log("", `<strong>${s.name}:</strong> "Something feels off about <strong>${t.name}</strong> today."`);
-    });
-    phase = "vote"; document.getElementById("next-btn").innerText = "Cast Votes 🗳️";
+  function endGame() {
+    gameOver = true;
+    renderPlayers();
+    document.getElementById("next-btn").disabled = true;
+    document.getElementById("next-btn").innerText = "Game Finished";
   }
 
-  function runVote(hVote) {
-    log("system", `⚖️ BANISHMENT VOTE:`);
-    let v = {}; alive().forEach(p => v[p.name] = 0);
-    alive().forEach(voter => {
-      if (voter.human && hVote) { v[hVote.name]++; log("", `🗳️ <strong>${voter.name} (You)</strong> voted for <strong>${hVote.name}</strong>.`); return; }
-      let c = alive().filter(p => p.id !== voter.id);
-      if (voter.traitor && c.some(p=>!p.traitor)) c = c.filter(p=>!p.traitor);
-      c.sort((a,b) => b.sus - a.sus);
-      const pick = Math.random() < 0.72 ? c[0] : c[Math.floor(Math.random()*c.length)];
-      v[pick.name]++; log("", `🗳️ <strong>${voter.name}</strong> voted for <strong>${pick.name}</strong>.`);
-    });
-    let max = Math.max(...Object.values(v)), top = Object.keys(v).filter(k => v[k] === max);
-    let outName = top[Math.floor(Math.random()*top.length)];
-    if (top.length > 1) log("system", `🔥 TIE between ${top.join(" & ")}! Revote banishes <strong>${outName}</strong>!`);
-    const out = players.find(p => p.name === outName); out.alive = false;
-    log("system", `🚪 <strong>${out.name}</strong> reveals they are a... <strong>${out.traitor ? "TRAITOR! 🎉" : "FAITHFUL! 😱"}</strong>`);
-    render(); if (checkWin()) return;
-    phase = "turret"; document.getElementById("next-btn").innerText = "Traitors' Turret 🌙";
-  }
-
-  function recruit(rec, t) {
-    if (Math.random() < 0.8) { t.traitor = true; log("turret", `🐍 <strong>${rec.name}</strong> recruited <strong>${t.name}</strong> overnight! No murder tonight.`); }
-    else log("turret", `🛡️ <strong>${t.name}</strong> tore up <strong>${rec.name}'s</strong> recruitment letter! No murder tonight.`);
-    endNight();
-  }
-
-  function humanMurder(fa) {
-    ask("🌙 Choose a Faithful to murder:", fa.map(f=>({lbl:f.name,val:f,red:true})), v => {
-      if (v.shield) log("murder", `🛡️ <strong>${v.name}</strong> had the <strong>Shield</strong>! Murder blocked!`);
-      else { v.alive = false; log("murder", `🌙 You murdered <strong>${v.name}</strong> in the night!`); }
-      endNight();
-    });
-  }
-
-  function aiMurder(tr, fa) {
-    const t = fa.filter(p => !p.shield);
-    if (!t.length) log("murder", `🛡️ The Traitors hit a <strong>Shield</strong>! Nobody was murdered!`);
-    else { const v = t[Math.floor(Math.random()*t.length)]; v.alive = false; log("murder", `🌙 ${tr.map(x=>x.name).join(" & ")} murdered <strong>${v.name}</strong> overnight!`); }
-    endNight();
-  }
-
-  function endNight() { render(); if (!checkWin()) { ep++; phase = "mission"; document.getElementById("next-btn").innerText = `Start Episode ${ep}: Mission ⚔️`; } }
-
-  function checkWin() {
-    const tr = traitors(), fa = faithfuls();
-    if (!tr.length) { log("system", `🏆 <strong>FAITHFULS WIN</strong> £${pot.toLocaleString()}!`); over = true; }
-    else if (tr.length >= fa.length) { log("murder", `🐍 <strong>TRAITORS WIN</strong> £${pot.toLocaleString()}!`); over = true; }
-    if (over) { render(); document.getElementById("next-btn").disabled = true; document.getElementById("next-btn").innerText = "Season Complete"; }
-    return over;
-  }
+  resetGame();
 </script>
 </body>
 </html>
